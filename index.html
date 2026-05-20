@@ -153,7 +153,7 @@
   <!-- AI 配置状态栏 -->
   <div class="gcal-card" id="gcal-card">
     <i class="ti ti-sparkles" style="font-size:18px;color:var(--teal);flex-shrink:0"></i>
-    <span id="gcal-status-text">配置豆包 API Key 以启用自然语言输入</span>
+    <span id="gcal-status-text">配置DeepSeek API Key 以启用自然语言输入</span>
     <button class="gcal-btn connect" id="gcal-main-btn">配置 API</button>
   </div>
 
@@ -184,15 +184,15 @@
 <div class="config-overlay" id="config-overlay">
   <div class="config-box">
     <h2>配置 AI 解析</h2>
-    <p>填入豆包 API Key，用于识别"5月29号3点交论文"这样的自然语言描述。</p>
+    <p>填入DeepSeek API Key，用于识别"5月29号3点交论文"这样的自然语言描述。</p>
     <ol>
-      <li>前往 <a href="https://console.volcengine.com/ark" target="_blank">火山引擎大模型服务</a> 并登录</li>
-      <li>左侧点击 <strong>API Key 管理</strong> → 创建 API Key</li>
+      <li>前往 <a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com/api_keys</a> 并登录</li>
+      <li>点击 <strong>创建 API Key</strong>，名称随意填</li>
       <li>复制生成的 Key 粘贴到下方</li>
     </ol>
     <input type="text" id="client-id-input" style="display:none">
-    <label>豆包 API Key</label>
-    <input type="password" id="anthropic-key-input" placeholder="填入你的豆包 API Key">
+    <label>DeepSeek API Key</label>
+    <input type="password" id="anthropic-key-input" placeholder="填入你的DeepSeek API Key">
     <p style="color:var(--text3);font-size:11px;margin-top:-6px;margin-bottom:12px">Key 仅存储在你的浏览器本地，不会上传到任何服务器。</p>
     <div class="config-actions">
       <button class="btn-cancel" id="config-cancel">取消</button>
@@ -301,7 +301,7 @@ function updateGcalUI(state) {
   const syncAllBtn = document.getElementById('sync-all-btn');
   card.className = 'gcal-card';
   if (state === 'none') {
-    text.textContent = '请配置豆包 API Key 以启用自然语言输入';
+    text.textContent = '请配置DeepSeek API Key 以启用自然语言输入';
     btn.className = 'gcal-btn connect'; btn.textContent = '配置 API';
     btn.onclick = () => document.getElementById('config-overlay').classList.add('show');
     syncAllBtn.style.display = 'none';
@@ -312,7 +312,7 @@ function updateGcalUI(state) {
     syncAllBtn.style.display = 'none';
   } else if (state === 'connected') {
     card.className = 'gcal-card connected';
-    text.textContent = '豆包 AI 已配置，自然语言输入已启用';
+    text.textContent = 'DeepSeek AI 已配置，自然语言输入已启用';
     btn.className = 'gcal-btn disconnect'; btn.textContent = '修改 Key';
     btn.onclick = () => document.getElementById('config-overlay').classList.add('show');
     syncAllBtn.style.display = 'none';
@@ -524,10 +524,10 @@ async function parseWithAI(text) {
 返回JSON（只返回JSON）：{"title":"任务名","date":"YYYY-MM-DD或null","time":"HH:MM或null","repeat":false,"weekday":null}
 规则：repeat=true时填weekday(0=周日)；无日期→今天(${dateKey(today)})；"5.29"/"5月29"→当年；"3点"=15:00；"下午3点"=15:00；"上午10点"=10:00`;
   try {
-    const resp = await fetch('https://ark.cn-beijing.volces.com/api/v3/chat/completions', {
+    const resp = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + anthropicKey },
-      body: JSON.stringify({ model: 'doubao-lite-4k-240828', max_tokens: 200, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: 'deepseek-chat', max_tokens: 200, messages: [{ role: 'user', content: prompt }] })
     });
     const data = await resp.json();
     const raw = data.choices ? data.choices[0].message.content : '';
@@ -590,7 +590,7 @@ document.getElementById('config-cancel').onclick = () => document.getElementById
 document.getElementById('config-save').onclick = () => {
   const cid = document.getElementById('client-id-input').value.trim();
   const akey = document.getElementById('anthropic-key-input').value.trim();
-  if (!akey) { showToast('请填写豆包 API Key', 'err'); return; }
+  if (!akey) { showToast('请填写DeepSeek API Key', 'err'); return; }
   saveConfig(cid, akey);
   document.getElementById('config-overlay').classList.remove('show');
   showToast('配置已保存');
